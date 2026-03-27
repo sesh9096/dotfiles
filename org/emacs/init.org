@@ -245,7 +245,9 @@ Use margins for more useful purpose
 *** History
 #+begin_src emacs-lisp
 (recentf-mode 1)
-(setq history-length 32)
+(setq recentf-max-saved-items 64)
+;; (recentf-edit-list)
+;; (setq history-length 32)
 (savehist-mode 1)
 #+end_src
 ** In buffer
@@ -565,6 +567,9 @@ Other options:
               ("M-U" . ss/terminal-mu4e-update-mail-and-index)
               ("O" . mu4e-search-change-sorting)
               :map mu4e-headers-mode-map
+              ("M-U" . ss/terminal-mu4e-update-mail-and-index)
+              ("O" . mu4e-search-change-sorting)
+              :map mu4e-view-mode-map
               ("M-U" . ss/terminal-mu4e-update-mail-and-index)
               ("O" . mu4e-search-change-sorting))
   :ensure nil)
