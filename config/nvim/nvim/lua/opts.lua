@@ -49,3 +49,7 @@ vim.o.termguicolors = true
 -- vim.cmd.colorscheme('tokyonight-night')
 -- vim.cmd.colorscheme('lunaperche')
 vim.cmd.colorscheme('catppuccin-mocha')
+
+vim.opt.foldmethod = "expr"
+vim.opt.foldexpr = "v:lua.vim.treesitter.foldexpr()"
+vim.opt.foldlevel = 100 -- start out not folded

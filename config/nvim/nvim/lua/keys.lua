@@ -27,6 +27,14 @@ vim.keymap.set('n', ']d', vim.diagnostic.goto_next, { desc = 'Go to next diagnos
 vim.keymap.set('n', '<leader>e', vim.diagnostic.open_float, { desc = 'Open floating diagnostic message' })
 vim.keymap.set('n', '<leader>q', vim.diagnostic.setloclist, { desc = 'Open diagnostics list' })
 
-vim.keymap.set("v", "<C-j>", ":m '>+1<CR>gv=gv" , {desc = 'move lines down'})
-vim.keymap.set("v", "<C-k>", ":m '<-2<CR>gv=gv" , {desc = 'move lines up'})
+vim.keymap.set("v", "<M-j>", ":m '>+1<CR>gv=gv" , {desc = 'move lines down'})
+vim.keymap.set("v", "<M-k>", ":m '<-2<CR>gv=gv" , {desc = 'move lines up'})
+
+vim.keymap.set("n", "<C-S-d>", "mX:co .<CR>`X" , {desc = 'duplicate line'})
+vim.keymap.set("v", "<C-S-d>", ":copy '><CR>gv" , {desc = 'duplicate lines'})
+
+vim.keymap.set("n", "<C-;>", "mXA;<esc>`X" , {desc = 'append semicolon'})
+vim.keymap.set("n", "<C-S-.>", "mXA.<esc>`X" , {desc = 'append period'})
+vim.keymap.set("n", "<C-S-,>", "mXA,<esc>`X" , {desc = 'append comma'})
+
 -- vim.keymap.set("v", "<C-j>", function () vim.cmd.move(1); vim.cmd("gv=gv")end , {desc = 'move lines down'})
