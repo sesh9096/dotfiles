@@ -1,3 +1,4 @@
+;; -*- lexical-binding: t; -*-
 (require 's)
 (defun ss/merge-to-string-case (words seperator capitalization &optional first-word-capitalization)
   "merge `words'(list of strings) using `separator' between each word after applying `capitalization' to each word"

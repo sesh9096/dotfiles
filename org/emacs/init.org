@@ -5,9 +5,13 @@
 #+DESCRIPTION: The first emacs configuration by ss7241
 #+STARTUP: fold
 #+OPTIONS: toc:2
-#+PROPERTY: header-args:emacs-lisp :tangle ~/.config/emacs/init.el :results silent
+#+PROPERTY: header-args:emacs-lisp :tangle ~/.config/emacs/init.el :results silent :lexical t
 
 * Generic
+** Lexical binding
+#+begin_src emacs-lisp
+;; -*- lexical-binding: t; -*-
+#+end_src
 ** package setup
 <2024-03-10 Sun> Started this Org doc from a previous config
 The statements below make sure package and use package are working,
@@ -109,6 +113,7 @@ A git interface
 Figure out how this works better so I can actually configure it.
 #+begin_src emacs-lisp
 (use-package magit
+  :custom (transient-default-level 5)
   :commands (magit magit-status))
 #+end_src
 *** diff-hl
@@ -138,6 +143,11 @@ A package for highlighting and manipulating diffs/changes
 )
 #+end_src
 *** TODO Fuzzy Finding
+*** Settings
+[[https://editorconfig.org/]]
+#+begin_src emacs-lisp
+(editorconfig-mode 1)
+#+end_src
 * LSP
 ** eglot
 #+begin_src emacs-lisp
@@ -249,6 +259,7 @@ Use margins for more useful purpose
 ;; (recentf-edit-list)
 ;; (setq history-length 32)
 (savehist-mode 1)
+(setopt recentf-autosave-interval 9000)
 #+end_src
 ** In buffer
 *** Corfu
@@ -482,8 +493,9 @@ Other options:
 (setq org-plantuml-exec-mode 'executable)
 (setq org-plantuml-jar-path "/usr/share/java/plantuml/plantuml.jar")
 #+end_src
-** c
-#+begin_src emacs-lisp :tangle no
+** cmake
+#+begin_src emacs-lisp
+(use-package cmake-mode)
 #+end_src
 ** zig
 #+begin_src emacs-lisp
@@ -596,7 +608,8 @@ Other options:
 #+begin_src emacs-lisp
 (use-package go-mode
   :mode "\\.go\\'"
-  :config (gofmt-before-save))
+  :bind (:map go-mode-map ("\C-h g" . 'godoc))
+  :hook (go-mode . (lambda() (add-hook 'before-save-hook 'gofmt-before-save))))
 #+end_src
 ** guile
 #+begin_src emacs-lisp
@@ -680,7 +693,8 @@ Set this up to use more vim-like keys similar to =lf=.
     "h" 'dired-up-directory
     "a" 'dired-create-directory
     "'" 'bookmark-jump
-    "l" 'dired-find-file)
+    "l" 'dired-find-file
+    (kbd "C-s") 'dired-do-relsymlink)
   (keymap-unset dired-jump-map "j")
   (put 'dired-find-alternate-file 'disabled nil)
   :custom
@@ -788,7 +802,7 @@ You can delete a surrounding with ds<textobject>.
 ** Indentation
 [[https://dougie.io/emacs/indentation/][useful article on these configs]]
 #+begin_src emacs-lisp
-;; (defun disable-tabs () (setq indent-tabs-mode nil))
+(defun ss/disable-tabs () "disable indent-tabs-mode" (indent-tabs-mode -1))
 ;; (defun enable-tabs  ()
   ;; (local-set-key (kbd "TAB") 'tab-to-tab-stop)
   ;; (setq indent-tabs-mode t)
@@ -816,9 +830,11 @@ Disable for selective modes
 (dolist (mode '(org-mode-hook
                 emacs-lisp-mode-hook
                 lisp-mode-hook))
-  (add-hook mode (lambda () (indent-tabs-mode -1) (setq tab-width 8))))
+  (add-hook mode (lambda () (ss/disable-tabs) (setq tab-width 8))))
 (dolist (mode '(lua-mode-hook))
   (add-hook mode (lambda () (setq tab-width 2))))
+(dolist (mode '(c-mode-hook))
+  (add-hook mode 'ss/disable-tabs))
 #+end_src
 *** highlight-indentation
 #+begin_src emacs-lisp :tangle no
@@ -958,21 +974,23 @@ Nice syntax highlighting
 (with-eval-after-load "org"
   (require 'org-tempo)
   (dolist (cell '(("el" . "src emacs-lisp")
-                  ("py" . "src python")
-                  ("sh" . "src sh")
+                  ("R" . "src R")
                   ("bash" . "src bash")
-                  ("shell" . "src shell")
-                  ("dot" . "src dot")
-                  ("puml" . "src plantuml")
-                  ("sage" . "src sage")
-                  ("lua" . "src lua")
-                  ("js" . "src js")
                   ("clang" . "src c")
+                  ("cpp" . "src cpp")
+                  ("cs" . "src csharp")
+                  ("dot" . "src dot")
+                  ("java" . "src java")
+                  ("js" . "src js")
+                  ("lua" . "src lua")
+                  ("puml" . "src plantuml")
+                  ("py" . "src python")
+                  ("sage" . "src sage")
                   ("scheme" . "src scheme")
                   ("scm" . "src scheme")
-                  ("cpp" . "src cpp")
-                  ("zig" . "src zig")
-                  ("R" . "src R")))
+                  ("sh" . "src sh")
+                  ("shell" . "src shell")
+                  ("zig" . "src zig")))
     (add-to-list 'org-structure-template-alist cell)))
 #+end_src
 *** etc
@@ -1043,12 +1061,13 @@ Consider switching to engraved?
 ))
 #+end_src
 ** Capture
+- [[info:org#Capture templates][org#Capture templates]]
 #+begin_src emacs-lisp
 (setq org-capture-templates
       '(("t" "Todo" entry (file+headline "~/in/org/gtd.org" "Tasks")
          "* TODO %?\n  %i\n  %a")
-        ("a" "Job Application" entry (file+headline "~/in/org/applications/applications.org" "Applied")
-         "** %?\nApplied on %U\n  %i\n  %a")
+        ("a" "Job Application" entry (file "~/in/org/applications.org")
+         "*** %?: %a\n%t\n%i\n%c")
         ("s" "s[mart|puid] ideas" entry (file "~/in/org/ideas.org")
          "** %^{idea:}\n%?\n")
         ("w" "Website" entry (file+datetree "~/in/org/websites.org")
@@ -1256,6 +1275,7 @@ https://github.com/minad/org-modern
   "n" '("Next" . next-buffer)
   "p" '("Previous" . previous-buffer)
   "d" '("Delete" . evil-delete-buffer)
+  "r" '("Rename" . rename-buffer)
   "m" '("Menu" . list-buffers)
   "k" '("Kill" . kill-current-buffer)
 )
@@ -1853,12 +1873,14 @@ Always save bookmarks after creation, emacs has crashed sometimes
 #+begin_src emacs-lisp
 (set-face-attribute 'default nil :font "monospace" :height 90)
 (set-face-attribute 'variable-pitch nil :font "sans-serif")
-(set-face-attribute 'info-title-1 nil :font "sans-serif" :height 150)
-(set-face-attribute 'info-title-2 nil :font "sans-serif" :height 140)
-(set-face-attribute 'info-title-3 nil :font "sans-serif" :height 130)
-(set-face-attribute 'info-title-4 nil :font "sans-serif" :height 120)
-(set-face-attribute 'shr-link nil :underline t :foreground "DeepSkyBlue4")
-(set-face-attribute 'info-node nil :font "sans-serif" :height 90)
+(with-eval-after-load "info"
+  (set-face-attribute 'info-title-1 nil :font "sans-serif" :height 130)
+  (set-face-attribute 'info-title-2 nil :font "sans-serif" :height 120)
+  (set-face-attribute 'info-title-3 nil :font "sans-serif" :height 115)
+  (set-face-attribute 'info-title-4 nil :font "sans-serif" :height 110)
+  (set-face-attribute 'info-node nil :font "sans-serif" :height 90))
+(with-eval-after-load "shr"
+  (set-face-attribute 'shr-link nil :underline t :foreground "DeepSkyBlue4"))
 ;; (set-face-attribute 'org-block-begin-line nil :font "monospace" :height 80 :background "#000030")
 ;; (set-face-attribute 'org-block-end-line   nil :font "monospace" :height 80 :background "#000030")
 
@@ -1889,7 +1911,7 @@ Don't pollute the main file
 #+begin_src emacs-lisp
 (defun efs/display-startup-time ()
   (message "Emacs started up in %s with %d garbage collections"
-           (emacs-init-time "%.3f secconds")
+           (emacs-init-time "%.3f seconds")
            gcs-done))
 (add-hook 'emacs-startup-hook #'efs/display-startup-time)
 #+end_src
