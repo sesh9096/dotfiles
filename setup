@@ -86,8 +86,7 @@ handle_target () {
 			;;
 		zsh)
 			ensure_installed zsh zsh-autosuggestions zsh-syntax-highlighting
-			ln -si $PROJECT_DIR/nsl/zsh/shell/env ~/.zshenv
-			echo "ZDOTDIR=$PROJECT_DIR/nsl/zsh/shell" >> ~/.zshenv
+			echo "ZDOTDIR=$PROJECT_DIR/nsl/zsh/shell" > ~/.zshenv
 			mkdir -p "$XDG_STATE_HOME/zsh/"
 			# mkdir -p $HOME/.local/share/zsh && curl https://codeberg.org/ziglang/shell-completions/raw/branch/master/_zig -o $HOME/.local/share/zsh/_zig
 			chsh -s /bin/zsh

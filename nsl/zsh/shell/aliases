@@ -6,7 +6,7 @@ alias ll='ls -lAh --color=auto'
 
 alias cp='cp -iv'
 alias mv='mv -iv'
-alias rm='rm -iv'
+alias rm='rm -Iv'
 alias mkdir='mkdir -pv'
 
 alias grep='grep --color=auto'
