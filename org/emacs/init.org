@@ -38,20 +38,13 @@ Interactive repl
 (package-refresh-contents)
 #+end_src
 ** Tweaks
-# #+begin_src emacs-lisp
-#   (defun org-babel-tangle-config() when (string-equal buffer-file-name (expand-file-name "~/.config/emacs/init.org")) let ((org-babel-tangle)))
-#   (add-hook 'org-mode-hook (lambda() add-hook 'after-save-hook #'org-babel-tangle-config))
-# #+end_src
+#+begin_src emacs-lisp :tangle no
+  (defun org-babel-tangle-config() when (string-equal buffer-file-name (expand-file-name "~/.config/emacs/init.org")) let ((org-babel-tangle)))
+  (add-hook 'org-mode-hook (lambda() add-hook 'after-save-hook #'org-babel-tangle-config))
+#+end_src
 #+begin_src emacs-lisp
 ;; Tune the garbage collector
 (setq gc-cons-threshold 20000000)
-#+end_src
-#+begin_src emacs-lisp
-(add-to-list 'default-frame-alist '(font . "monospace-9"));
-#+end_src
-** Utility packages
-#+begin_src emacs-lisp
-;; (use-package noflet)
 #+end_src
 * Keybinding Packages
 ** Evil
@@ -417,7 +410,6 @@ Other options:
   (defun ss/nov-font-setup ()
     (face-remap-add-relative 'variable-pitch :family "serif" :height 1.0)
     (face-remap-add-relative 'default :height 1.0)
-    (whitespace-mode -1)
     (face-remap-add-relative 'nobreak-space :underline nil))
   ;; densify text
   (defun ss/nov-pre-html-render ()
@@ -846,13 +838,19 @@ Disable for selective modes
 #+end_src
 ** Whitespace
 #+begin_src emacs-lisp
-(setq whitespace-style '(face tabs tab-mark trailing missing-newline-at-eof lines-char empty))
-(setopt whitespace-line-column 110)
-(custom-set-faces
- '(whitespace-tab ((t (:foreground "#636363" :background "#111111")))))
-(setq whitespace-display-mappings
-  '((tab-mark 9 [124 9] [92 9]))) ; 124 is the ascii ID for '\|'
-(global-whitespace-mode) ; Enable whitespace mode everywhere
+(use-package whitespace
+  :custom
+  (whitespace-style '(face tabs tab-mark trailing missing-newline-at-eof lines-char empty spaces space-mark))
+  (whitespace-line-column 110)
+  ;; (whitespace-display-mappings
+  ;;   '((tab-mark 9 [124 9] [92 9])
+  ;;     (space-mark 32 [183] [46]))
+  ;;   ) ; 124 is the ascii ID for '\|'
+  :init
+  (global-whitespace-mode 1) ; Enable whitespace mode everywhere
+  (defun ss/disable-whitespace-mode () "disable whitespace-mode" (whitespace-mode -1))
+  (dolist (hook '(org-mode-hook nov-mode-hook magit-mode-hook git-commit-setup-hook)) ; Except here
+    (add-hook hook 'ss/disable-whitespace-mode)))
 #+end_src
 ** Comment
 Better behavior for commenting
@@ -1607,7 +1605,7 @@ Disabled, interferes with rainbow mode and also not that useful
 ** TODO Centering
 Center the text using margins
 *** handrolled
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle no
 (setq-default ss/center-width 80)
 
 (defun ss/add-margins(&optional margin-width)
@@ -1824,41 +1822,42 @@ Always save bookmarks after creation, emacs has crashed sometimes
 ** Theme
 #+begin_src emacs-lisp
 (use-package zenburn-theme
-  :ensure nil
   :custom
   (zenburn-override-colors-alist
-        '(
-          ("zenburn-bg-2"  . "#000000")
-          ("zenburn-bg-1"  . "#000000")
-          ("zenburn-bg-08"  . "#000000")
-          ("zenburn-bg-05"  . "#000000")
-          ("zenburn-bg"    . "#080808")
-          ("zenburn-bg+05" . "#141414")
-          ("zenburn-bg+1"  . "#222222")
-          ("zenburn-bg+2"  . "#3F3F3F")
-          ("zenburn-bg+3"  . "#4F4F4F")))
-  :init
+   '(("zenburn-bg-2"  . "#000000")
+     ("zenburn-bg-1"  . "#000000")
+     ("zenburn-bg-08"  . "#000000")
+     ("zenburn-bg-05"  . "#000000")
+     ("zenburn-bg"    . "#080808")
+     ("zenburn-bg+05" . "#141414")
+     ("zenburn-bg+1"  . "#222222")
+     ("zenburn-bg+2"  . "#3F3F3F")
+     ("zenburn-bg+3"  . "#4F4F4F")))
   ;; use variable-pitch fonts for some headings and titles
-  (setq zenburn-use-variable-pitch t)
+  (zenburn-use-variable-pitch t)
   ;; scale headings in org-mode
-  (setq zenburn-scale-org-headlines t)
+  (zenburn-scale-org-headlines t)
   ;; scale headings in outline-mode
-  (setq zenburn-scale-outline-headlines t)
+  (zenburn-scale-outline-headlines t)
+  :demand
+  :config
   (load-theme 'zenburn t)
-  (set-face-attribute 'region nil :extend t :background "gray24")
-  ;; :custom-face
-  ;; (region ((t (:backgroud "gray24"))))
-  ;; (set-face-attribute 'mode-line-active :background "white")
-  ;; :hook
-  ;; ((server-after-make-frame . (lambda () (setq zenburn-use-variable-pitch t))))
-)
-;; (load-theme 'modus-vivendi)
+  ;; don't need to use zenburn-with-color-variables since we don't use any of them
+  (custom-theme-set-faces
+   'zenburn
+   '(region ((t (:background "gray24"))))
+   '(fringe ((t (:background "black"))))
+   '(doom-modeline ((t ())))
+   '(mode-line-active ((t (:background "#333333" :foreground "#AFE2AF" :inherit mode-line))))
+   '(whitespace-tab ((t (:foreground "#636363" :background "#111111"))))
+   '(whitespace-space ((t (:foreground "#333333"))))))
 #+end_src
 ** Transparency
 #+begin_src emacs-lisp
 (set-frame-parameter nil 'alpha-background 80)
 (add-to-list 'default-frame-alist '(alpha-background . 80))
 #+end_src
+Handle terminal frames
 #+begin_src emacs-lisp
 (defun ss/frame-type-handler (frame)
   "handle different types of frames"
@@ -1867,10 +1866,12 @@ Always save bookmarks after creation, emacs has crashed sometimes
     (set-face-background 'default "unspecified-bg" frame)
     (set-face-background 'line-number "unspecified-bg" frame)))))
 (add-hook 'after-make-frame-functions 'ss/frame-type-handler)
-(ss/frame-type-handler (selected-frame))
+;; workaround to fix transparency not getting set on initial text frame
+(run-at-time 1 nil 'ss/frame-type-handler (selected-frame))
 #+end_src
 ** Faces
 #+begin_src emacs-lisp
+(add-to-list 'default-frame-alist '(font . "monospace-9"));
 (set-face-attribute 'default nil :font "monospace" :height 90)
 (set-face-attribute 'variable-pitch nil :font "sans-serif")
 (with-eval-after-load "info"
@@ -1883,11 +1884,6 @@ Always save bookmarks after creation, emacs has crashed sometimes
   (set-face-attribute 'shr-link nil :underline t :foreground "DeepSkyBlue4"))
 ;; (set-face-attribute 'org-block-begin-line nil :font "monospace" :height 80 :background "#000030")
 ;; (set-face-attribute 'org-block-end-line   nil :font "monospace" :height 80 :background "#000030")
-
-
-(set-face-attribute 'fringe nil :background "black")
-(set-face-attribute 'line-number nil :background "black")
-(set-face-attribute 'mode-line-active nil :background "#333333" :foreground "#AFE2AF")
 #+end_src
 
 * Etc
@@ -1899,7 +1895,7 @@ Don't pollute the main file
 (load custom-file 'noerror 'nomessage)
 #+end_src
 ** Disabled
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle no
 
 ;; Other packages: Ivy, ivy-rich, helpful
 

@@ -1,0 +1,8 @@
+# -*- mode: snippet -*-
+# name: shell block
+# key: <sh
+# --
+\`\`\` sh
+${1}
+\`\`\`
+$0

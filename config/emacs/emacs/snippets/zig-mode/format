@@ -1,0 +1,10 @@
+# -*- mode: snippet -*-
+# name: custom format for type
+# key: <format
+# --
+pub fn format(self: ${1:Self}, writer: *std.Io.Writer) std.Io.Writer.Error!void {
+    ${2:try writer.writeByte('\{');
+    inline for (@typeInfo($1).@"struct".field_names) |field_name|
+        try writer.print("\{s\}: \{any\}, ", .\{ field_name, @field(self, field_name) \});
+    try writer.writeByte('\}');}
+}
